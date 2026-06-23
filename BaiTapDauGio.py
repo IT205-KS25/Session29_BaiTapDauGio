@@ -4,7 +4,8 @@ from abc import ABC, abstractmethod
 class BaseCharacter(ABC):
     def __init__(self, base_hp = 0):
         self.__base_hp = base_hp
-        self.attack_enemy = 0
+        self.damage_multiplier = 1.0
+
     @property
     def base_hp(self):
         return self.__base_hp
@@ -20,11 +21,8 @@ class BaseCharacter(ABC):
     
 
 class MagicalStance():
-    def __init__(self):
-        self.attack_enemy = 0
-     
     def attack_enemy(self):
-        self.attack_enemy = 150.0
+        return 150.0
     
 
 class Warrior(BaseCharacter):
@@ -34,7 +32,7 @@ class Warrior(BaseCharacter):
         self.strength = strength
 
     def attack_enemy(self):
-        self.attack_enemy = self.strength * 2.5
+        return self.strength * 2.5
     
 
 class Spellblade(Warrior, MagicalStance):
@@ -42,17 +40,21 @@ class Spellblade(Warrior, MagicalStance):
         super().__init__(strength, base_hp)
 
     def attack_enemy(self):
-        self.attack_enemy = Warrior.attack_enemy + MagicalStance.attack_enemy
+        warrior_dmg = Warrior.attack_enemy(self)
+        magical_dmg = MagicalStance.attack_enemy(self)
+        return self.damage_multiplier * (warrior_dmg + magical_dmg)
         
     
 
-# def apply_battleground_effect(environment, character):
+def apply_battleground_effect(environment, character):
+    environment.activate_buff(character)
     
+class VolcanoZone():
+    def activate_buff(self, character):
+        character.damage_multiplier = 1.2
+        print("[Volcano Zone Effect]: Sức nóng dung nham kích hoạt! Gia tăng +20% sát thương cho Warrior!")
 
-hero_hp = None
-hero_strength = None
-
-
+current_hero = None
 while True:
     print("===== RPG GAME CORE MENU =====")
     print(" 1. Khởi tạo Ma kiếm sĩ Spellblade & Xem cấu trúc MRO")
@@ -64,7 +66,7 @@ while True:
     match user_choice:
         case "1":
             hero_hp = float(input("Nhập vào chỉ số HP (Máu) cho Ma kiếm sĩ: "))
-            hero_strength = float(input("Nhập vào chỉ số Strenght (Sức mạnh) cho Ma kiếm sĩ: "))
+            hero_strength = float(input("Nhập vào chỉ số Strenghth (Sức mạnh) cho Ma kiếm sĩ: "))
 
             current_hero = Spellblade(hero_strength, hero_hp)
             overloading_result = current_hero.__add__(current_hero)
@@ -76,10 +78,12 @@ while True:
             print(f'\n[Overloading __add__]: Tổng HP tích lũy khi gộp đội hình: {overloading_result}')
 
         case "2":
-            current_hero = Spellblade(hero_strength, hero_hp)
             print("--- THI THIẾT KẾ GIAO TRANH & DUCK TYPING ---")
-            print(f"[Đa hình]: Spellblade vung kiếm ma thuật gây tổng sát thương: {current_hero.attack_enemy} DMG")
-            print(f"[Duck Typing]:")
+            print(f"[Đa hình]: Spellblade vung kiếm ma thuật gây tổng sát thương: {current_hero.attack_enemy()} DMG")
+            print(f"[Duck Typing]:Xác thực môi trường trận đấu thành công!")
+            zone = VolcanoZone()
+            apply_battleground_effect(zone, current_hero)
+            break
 
         case "3":
             print("Thoát Game!")
